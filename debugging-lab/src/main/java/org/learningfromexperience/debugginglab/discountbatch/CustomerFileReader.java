@@ -31,7 +31,7 @@ public class CustomerFileReader {
                 customers.add(new Customer(
                         fields[0].trim(),
                         fields[1].trim(),
-                        fields[2],
+                        normaliseTier(fields[2]),
                         Integer.parseInt(fields[3].trim()),
                         new BigDecimal(fields[4].trim())));
             }
@@ -39,5 +39,13 @@ public class CustomerFileReader {
             throw new UncheckedIOException(e);
         }
         return customers;
+    }
+
+    /**
+     * Fix for lesson 8: spreadsheet and CRM exports can contain a non-breaking space (U+00A0), which neither
+     * trim() nor strip() removes. Turn it into a normal space first, then strip.
+     */
+    static String normaliseTier(String rawTier) {
+        return rawTier.replace('\u00A0', ' ').strip().toUpperCase(java.util.Locale.ROOT);
     }
 }

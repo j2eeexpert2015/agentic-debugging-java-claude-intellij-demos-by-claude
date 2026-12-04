@@ -219,10 +219,23 @@ abstract class ShopFlowSeleniumTest {
         ((JavascriptExecutor) driver).executeScript("document.getElementById('toasts').innerHTML = '';");
     }
 
+    /**
+     * Waits for the success or error message and returns its text. The message fades in, and Selenium's getText()
+     * returns "" while an element is still transparent, so this reads textContent instead.
+     */
     private String waitForResultMessage() {
         By message = By.cssSelector("[data-testid='toast-success'], [data-testid='toast-error']");
-        waitUntil(ACTION_TIMEOUT, () -> !driver.findElements(message).isEmpty());
-        return driver.findElement(message).getText();
+        waitUntil(ACTION_TIMEOUT, () -> !messageText(message).isEmpty());
+        return messageText(message);
+    }
+
+    private String messageText(By message) {
+        List<WebElement> messages = driver.findElements(message);
+        if (messages.isEmpty()) {
+            return "";
+        }
+        String text = messages.get(0).getDomProperty("textContent");
+        return text == null ? "" : text.trim();
     }
 
     private void resetDemoData() throws Exception {

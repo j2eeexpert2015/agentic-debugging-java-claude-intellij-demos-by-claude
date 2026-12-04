@@ -17,7 +17,7 @@ public class InvoiceService {
 
     @Transactional(readOnly = true)
     public CustomerOrder orderForInvoice(Long orderId) {
-        return orderRepository.findById(orderId)
+        return orderRepository.findForInvoice(orderId)
                 .orElseThrow(() -> new NotFoundException("Unknown order " + orderId));
     }
 }

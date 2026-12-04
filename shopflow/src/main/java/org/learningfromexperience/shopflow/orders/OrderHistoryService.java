@@ -1,6 +1,7 @@
 package org.learningfromexperience.shopflow.orders;
 
 import org.learningfromexperience.shopflow.loyalty.LoyaltyPointsCalculator;
+import org.springframework.data.domain.Limit;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -16,6 +17,8 @@ public class OrderHistoryService {
     private static final DateTimeFormatter DATE_FORMAT =
             DateTimeFormatter.ofPattern("d MMM yyyy, HH:mm").withZone(ZoneId.systemDefault());
 
+    private static final int RECENT_ORDERS = 40;
+
     private final OrderRepository orderRepository;
     private final LoyaltyPointsCalculator loyaltyPointsCalculator;
 
@@ -29,7 +32,11 @@ public class OrderHistoryService {
      */
     @Transactional(readOnly = true)
     public List<OrderView> ordersOf(String customerId) {
-        return orderRepository.findTop40ByCustomerIdOrderByCreatedAt(customerId).stream()
+        List<Long> recentIds = orderRepository.findRecentOrderIds(customerId, Limit.of(RECENT_ORDERS));
+        if (recentIds.isEmpty()) {
+            return List.of();
+        }
+        return orderRepository.findByIdIn(recentIds).stream()
                 .sorted(Comparator.comparing(CustomerOrder::getCreatedAt).reversed())
                 .map(this::toView)
                 .toList();

@@ -23,7 +23,7 @@ public class TransactionParser {
                     new BigDecimal(fields[3].trim()),
                     fields[4].trim()));
         } catch (RuntimeException e) {
-            LOG.log(Level.FINE, "Skipping line that could not be parsed: " + line, e);
+            LOG.log(Level.WARNING, "Rejected line that could not be parsed: " + line + " (" + e.getMessage() + ")");
             return Optional.empty();
         }
     }

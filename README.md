@@ -3,8 +3,11 @@
 The applications used in the course **Agentic Debugging in Java with Claude Code & IntelliJ IDEA**
 by Learning From Experience.
 
+> **This is the `solutions` branch.** Every lesson's problem is fixed here. See
+> [INSTRUCTOR-NOTES.md](INSTRUCTOR-NOTES.md) for each root cause and fix. Students work on the `main` branch.
+
 Each application contains realistic problems that you investigate with Claude Code and the IntelliJ IDEA
-debugger during the course. The problems are intentional: please don't fix them on the `main` branch.
+debugger during the course.
 
 ## What's inside
 
@@ -68,6 +71,9 @@ downloads a browser. Each test starts ShopFlow itself on a random port, so you d
 
 - **Playwright** downloads its own Chromium the first time it runs.
 - **Selenium** uses your installed Google Chrome; Selenium Manager sets up the matching driver.
+- On Windows, Playwright's Chromium needs the **Microsoft Visual C++ Redistributable**. If the first run warns
+  that `msvcp140_1.dll` is missing, install it with
+  `winget install --id Microsoft.VCRedist.2015+.x64 -e` (or download `vc_redist.x64.exe` from Microsoft).
 
 Run all browser tests:
 

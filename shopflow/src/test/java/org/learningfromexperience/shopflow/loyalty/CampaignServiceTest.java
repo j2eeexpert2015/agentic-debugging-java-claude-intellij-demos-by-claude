@@ -1,5 +1,6 @@
 package org.learningfromexperience.shopflow.loyalty;
 
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,6 +16,12 @@ class CampaignServiceTest {
 
     @Autowired
     private CampaignService campaignService;
+
+    /** Fix for lesson 7: CampaignService is a shared singleton, so every test must leave it as it found it. */
+    @AfterEach
+    void endCampaign() {
+        campaignService.endCampaign();
+    }
 
     @Test
     void startsDoublePointsWeekend() {

@@ -28,12 +28,12 @@ public final class PriceKey {
         if (!(other instanceof PriceKey that)) {
             return false;
         }
-        return productId.equals(that.productId);
+        return productId.equals(that.productId) && region == that.region;
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(productId);
+        return Objects.hash(productId, region);
     }
 
     @Override

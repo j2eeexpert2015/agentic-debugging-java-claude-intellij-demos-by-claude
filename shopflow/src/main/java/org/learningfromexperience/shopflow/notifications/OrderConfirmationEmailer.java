@@ -1,7 +1,8 @@
 package org.learningfromexperience.shopflow.notifications;
 
-import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.event.TransactionPhase;
+import org.springframework.transaction.event.TransactionalEventListener;
 
 import java.text.NumberFormat;
 import java.util.Locale;
@@ -15,7 +16,7 @@ public class OrderConfirmationEmailer {
         this.mailServer = mailServer;
     }
 
-    @EventListener
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void onOrderPlaced(OrderPlacedEvent event) {
         String total = NumberFormat.getCurrencyInstance(Locale.forLanguageTag("en-IN")).format(event.total());
         mailServer.send(event.customerEmail(),

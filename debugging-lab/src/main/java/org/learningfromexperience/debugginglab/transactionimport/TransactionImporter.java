@@ -38,6 +38,7 @@ public class TransactionImporter {
                 read++;
                 Optional<Transaction> parsed = parser.parse(line);
                 if (parsed.isEmpty()) {
+                    rejected++;
                     continue;
                 }
                 Transaction transaction = parsed.get();
