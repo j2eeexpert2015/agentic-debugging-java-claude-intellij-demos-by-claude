@@ -1,0 +1,9 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="Transaction import" type="Application" factoryName="Application">
+    <option name="MAIN_CLASS_NAME" value="org.learningfromexperience.debugginglab.transactionimport.TransactionImportApplication" />
+    <module name="debugging-lab" />
+    <method v="2">
+      <option name="Make" enabled="true" />
+    </method>
+  </configuration>
+</component>

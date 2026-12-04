@@ -1,0 +1,9 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="ShopFlow" type="Application" factoryName="Application">
+    <option name="MAIN_CLASS_NAME" value="org.learningfromexperience.shopflow.ShopFlowApplication" />
+    <module name="shopflow" />
+    <method v="2">
+      <option name="Make" enabled="true" />
+    </method>
+  </configuration>
+</component>

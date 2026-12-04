@@ -1,0 +1,29 @@
+# Build output
+target/
+
+# IntelliJ IDEA (shared run configurations in .run/ are kept)
+.idea/
+*.iml
+out/
+
+# Eclipse
+.project
+.classpath
+.settings/
+bin/
+
+# VS Code
+.vscode/
+
+# Claude Code personal settings
+.claude/settings.local.json
+
+# Debugging reports written by the course tools
+debug-reports/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log

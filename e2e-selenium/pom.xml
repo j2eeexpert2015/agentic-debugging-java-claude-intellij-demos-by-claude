@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>org.learningfromexperience</groupId>
+        <artifactId>agentic-debugging-java-claude-intellij-demos-by-claude</artifactId>
+        <version>1.0.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>e2e-selenium</artifactId>
+    <name>ShopFlow browser tests (Selenium)</name>
+    <description>JUnit 5 browser tests for ShopFlow with Selenium WebDriver (Chrome). Optional: built only with -Pe2e-selenium.</description>
+
+    <properties>
+        <!-- Which areas to run (JUnit tags, comma-separated). "e2e" = all. Example: -De2e.areas=checkout,pricing -->
+        <e2e.areas>e2e</e2e.areas>
+        <!-- -De2e.headed=true shows the browser and slows each step down, for watching or recording. -->
+        <e2e.headed>false</e2e.headed>
+    </properties>
+
+    <dependencies>
+        <dependency>
+            <groupId>org.learningfromexperience</groupId>
+            <artifactId>shopflow</artifactId>
+            <version>${project.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.seleniumhq.selenium</groupId>
+            <artifactId>selenium-java</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <configuration>
+                    <groups>${e2e.areas}</groups>
+                    <systemPropertyVariables>
+                        <e2e.headed>${e2e.headed}</e2e.headed>
+                    </systemPropertyVariables>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>
