@@ -1,5 +1,6 @@
 package org.learningfromexperience.shopflow.web;
 
+import org.learningfromexperience.shopflow.demo.DemoDataNotReadyException;
 import org.learningfromexperience.shopflow.inventory.InsufficientStockException;
 import org.learningfromexperience.shopflow.payment.PaymentDeclinedException;
 import org.springframework.http.HttpStatus;
@@ -28,6 +29,11 @@ public class ApiExceptionHandler {
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<ApiError> badRequest(IllegalArgumentException e) {
         return error(HttpStatus.BAD_REQUEST, e.getMessage());
+    }
+
+    @ExceptionHandler(DemoDataNotReadyException.class)
+    public ResponseEntity<ApiError> demoDataNotReady(DemoDataNotReadyException e) {
+        return error(HttpStatus.SERVICE_UNAVAILABLE, e.getMessage());
     }
 
     private static ResponseEntity<ApiError> error(HttpStatus status, String message) {

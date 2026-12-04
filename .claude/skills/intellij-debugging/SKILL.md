@@ -1,0 +1,29 @@
+---
+name: intellij-debugging
+description: Use when debugging a program with IntelliJ IDEA's debugger tools (xdebug_*, directly or through execute_tool), above all when starting a debug session: how to wait for a slow launch while IntelliJ builds, and never to start a second one.
+---
+
+# Debugging with IntelliJ IDEA's debugger tools
+
+The tools are named below as IntelliJ IDEA lists them directly (`mcp__idea__xdebug_...`). In IntelliJ's router
+mode they are not listed: call each one through `mcp__idea__execute_tool`, with the tool name and its parameters
+as the command, for example `xdebug_get_debugger_status`. The rules below are the same in both modes.
+
+## Starting a debug session
+
+- Start the debug session once, with `mcp__idea__xdebug_start_debugger_session`.
+- IntelliJ IDEA builds the project before it starts the program (the run configuration's Before launch build), and it
+  may first finish loading or indexing the project. This can take minutes.
+- The call can end with a timeout, often after about 60 seconds, while IntelliJ is still building or starting the
+  program. A timeout does not mean the launch failed: IntelliJ carries on.
+
+## After a timeout, or a result without a running session
+
+1. Do not call `mcp__idea__xdebug_start_debugger_session` again: a second launch would start the program twice.
+2. Check `mcp__idea__xdebug_get_debugger_status` every 15 to 20 seconds, for up to 3 minutes in total from
+   the launch call.
+3. As soon as a session is there, continue with it, using the session id it reports.
+4. If no session has appeared after 3 minutes, stop. Tell the user that IntelliJ IDEA did not start the debug
+   session within 3 minutes, what the status showed, and that the IDE's Build and Run windows say why (for
+   example a failed build: IntelliJ does not start the program then). Do not start another launch.
+<!-- Written by Agent Debug Recorder for IntelliJ (Set Up Agent Recording). Edits are kept; sha256=f836a98ab0362399b3a66c6caca5c73fe7fc82d0768e7ed9239093408256ebbb -->

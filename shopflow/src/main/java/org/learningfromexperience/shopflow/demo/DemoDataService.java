@@ -11,26 +11,36 @@ import org.learningfromexperience.shopflow.notifications.MailServer;
 import org.learningfromexperience.shopflow.orders.CustomerOrder;
 import org.learningfromexperience.shopflow.orders.OrderRepository;
 import org.learningfromexperience.shopflow.orders.OrderStatus;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.cache.Cache;
 import org.springframework.cache.CacheManager;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionDefinition;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
+import java.util.concurrent.locks.ReentrantLock;
 
 /**
  * Puts the shop back into the same known state: the catalog, two customers and their past orders,
  * with no cached prices, sent emails, remembered checkouts or running campaigns.
  * Used at start-up and by the "Reset demo data" button.
+ *
+ * <p>Resets run one at a time, each in its own transaction, and the next one starts only after the previous
+ * one has committed. Until the start-up load has committed, other resets are refused.
  */
 @Service
 public class DemoDataService {
 
     static final long FIRST_ORDER_NUMBER = 1040;
     static final int ASHA_PAST_ORDERS = 40;
+
+    private static final Logger log = LoggerFactory.getLogger(DemoDataService.class);
 
     private final EntityManager entityManager;
     private final ProductRepository productRepository;
@@ -40,11 +50,17 @@ public class DemoDataService {
     private final MailServer mailServer;
     private final CheckoutRequestRegistry checkoutRequests;
     private final CampaignService campaignService;
+    private final TransactionTemplate transaction;
+
+    /** Held around the whole transaction, including its commit. */
+    private final ReentrantLock resetLock = new ReentrantLock();
+    private volatile boolean ready;
 
     public DemoDataService(EntityManager entityManager, ProductRepository productRepository,
                            CustomerRepository customerRepository, OrderRepository orderRepository,
                            CacheManager cacheManager, MailServer mailServer,
-                           CheckoutRequestRegistry checkoutRequests, CampaignService campaignService) {
+                           CheckoutRequestRegistry checkoutRequests, CampaignService campaignService,
+                           PlatformTransactionManager transactionManager) {
         this.entityManager = entityManager;
         this.productRepository = productRepository;
         this.customerRepository = customerRepository;
@@ -53,10 +69,47 @@ public class DemoDataService {
         this.mailServer = mailServer;
         this.checkoutRequests = checkoutRequests;
         this.campaignService = campaignService;
+        this.transaction = new TransactionTemplate(transactionManager);
+        // Never join a caller's transaction: the commit has to happen while the lock is still held.
+        this.transaction.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
     }
 
-    @Transactional
+    /** True once the start-up load of the demo data has committed. */
+    public boolean isReady() {
+        return ready;
+    }
+
+    /** The start-up load. The data is ready only if this returns normally, that is, after the commit. */
+    void initialize() {
+        resetAndCommit();
+        ready = true;
+    }
+
+    /**
+     * Resets the demo data, waiting first for any reset that is already running.
+     *
+     * @throws DemoDataNotReadyException while the start-up load has not committed yet
+     */
     public void reset() {
+        if (!ready) {
+            log.warn("Demo data reset refused: start-up initialization has not committed yet");
+            throw new DemoDataNotReadyException();
+        }
+        resetAndCommit();
+    }
+
+    private void resetAndCommit() {
+        resetLock.lock();
+        try {
+            log.info("Demo data reset started");
+            transaction.executeWithoutResult(status -> replaceDemoData());
+            log.info("Demo data reset committed");
+        } finally {
+            resetLock.unlock();
+        }
+    }
+
+    private void replaceDemoData() {
         entityManager.createQuery("delete from OrderLine").executeUpdate();
         entityManager.createQuery("delete from CustomerOrder").executeUpdate();
         entityManager.createQuery("delete from Product").executeUpdate();

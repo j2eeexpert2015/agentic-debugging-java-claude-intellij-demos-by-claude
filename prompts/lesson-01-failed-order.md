@@ -18,10 +18,15 @@ In ShopFlow, when checkout fails because an item is out of stock, the order stil
 with status Placed, and the stock of the other items in the cart goes down. A failed checkout should
 leave no order and no stock change behind.
 
-Reproduce it yourself: start the ShopFlow application (module shopflow) in debug mode, reset the demo
-data with POST http://localhost:8081/api/demo/reset, then place this order with
-POST http://localhost:8081/api/orders:
+Reproduce it yourself: start the ShopFlow application (module shopflow) in debug mode, wait until it is
+ready (see below), then reset the demo data with POST http://localhost:8081/api/demo/reset, then place this
+order with POST http://localhost:8081/api/orders:
 {"customerId":"C-1002","items":[{"productId":"P-BACKPACK","quantity":1},{"productId":"P-HEADPHONES","quantity":2}]}
+
+Ready means that GET http://localhost:8081/api/demo/ready returns HTTP 200 with status READY. Check it about
+once a second, for at most 60 seconds once the debug session is running, and send no other request before then.
+Don't wait with a fixed sleep instead. If it is still not ready, stop and report the last response and the
+application console.
 
 Debug it with the IntelliJ IDEA debugger and find out why the failed checkout leaves the order and the
 stock change behind. Don't modify the code. Stop the application when you are done.

@@ -6,6 +6,10 @@ see, not why it happens: finding the cause is the lesson.
 Before each scenario, click **Reset demo data** in ShopFlow (or call `POST http://localhost:8081/api/demo/reset`)
 so the shop is in its known starting state.
 
+Right after a start, ShopFlow already accepts requests while it is still loading the demo data. Scripts and
+agents should first poll `GET http://localhost:8081/api/demo/ready`, with a time limit, until it returns `200`.
+Until then a reset is refused with `503`.
+
 | Lesson | Application | What you see | Prompt |
 |---|---|---|---|
 | 1–5 | ShopFlow | A checkout fails because an item is out of stock, yet the order appears in My Orders as Placed and the stock of the other items goes down | [lesson-01-failed-order.md](prompts/lesson-01-failed-order.md) |
@@ -82,4 +86,5 @@ Discount rules: Gold 15%, Silver 10%, Bronze 5%, no tier 0%; plus 2% for custome
 | `GET /api/customers/{customerId}/orders` | A customer's orders, newest first, with loyalty points |
 | `GET /api/orders/{orderId}/invoice` | Printable HTML invoice |
 | `GET /api/customers/{customerId}/notifications` | Emails sent to a customer, newest first |
-| `POST /api/demo/reset` | Puts the demo data back to its starting state |
+| `GET /api/demo/ready` | `200` `{"status":"READY"}` once the demo data loaded at start-up is committed, `503` `{"status":"INITIALIZING"}` before that |
+| `POST /api/demo/reset` | Puts the demo data back to its starting state. Resets run one at a time; `503` while the start-up load is not committed |

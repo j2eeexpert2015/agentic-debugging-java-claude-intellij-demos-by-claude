@@ -38,7 +38,8 @@ More modules are added as the course grows.
 - From a terminal: `mvnw.cmd -pl shopflow spring-boot:run` on Windows, `./mvnw -pl shopflow spring-boot:run` on macOS and Linux
 
 ShopFlow uses an in-memory database. Every start, and the **Reset demo data** button, put the shop back
-into the same starting state (see [SCENARIOS.md](SCENARIOS.md)).
+into the same starting state (see [SCENARIOS.md](SCENARIOS.md)). After a start, `GET /api/demo/ready` returns
+`200` as soon as the demo data is there.
 
 ## Run the Debugging Lab programs
 
