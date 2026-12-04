@@ -4,10 +4,11 @@
     <option name="PACKAGE_NAME" value="org.learningfromexperience.shopflow" />
     <option name="MAIN_CLASS_NAME" value="" />
     <option name="METHOD_NAME" value="" />
-    <option name="TEST_OBJECT" value="package" />
+    <option name="TEST_OBJECT" value="tags" />
     <option name="TEST_SEARCH_SCOPE">
       <value defaultName="singleModule" />
     </option>
+    <tag value="!scenario-check" />
     <method v="2">
       <option name="Make" enabled="true" />
     </method>
